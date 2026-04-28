@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/KIIT0001/.claude/plugins/cache/superpowers-marketplace/superpowers/5.0.7/skills/subagent-driven-development/**)",
+      "Bash(pip install *)",
+      "Bash(playwright install *)",
+      "Bash(C:/Users/KIIT0001/AppData/Local/Programs/Python/Python311/python.exe -m playwright install --list)"
+    ]
+  }
+}

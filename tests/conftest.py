@@ -1,6 +1,11 @@
 import os
+import sys
 import pytest
 from playwright.sync_api import sync_playwright
+
+# fix Windows console encoding so ₹ and other Unicode prints correctly
+sys.stdout.reconfigure(encoding="utf-8")
+sys.stderr.reconfigure(encoding="utf-8")
 
 
 @pytest.fixture()
