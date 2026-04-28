@@ -18,5 +18,7 @@ def page():
 
         pg = browser.new_page()
         pg.set_viewport_size({"width": 1280, "height": 800})
-        yield pg
-        browser.close()
+        try:
+            yield pg
+        finally:
+            browser.close()
