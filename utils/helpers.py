@@ -1,7 +1,7 @@
 from playwright.sync_api import Page
 
 
-def search_amazon(page: Page, query: str):
+def search_amazon(page: Page, query: str) -> None:
     page.goto("https://www.amazon.com", wait_until="domcontentloaded")
     page.locator('[name="field-keywords"]').fill(query)
     page.keyboard.press("Enter")
@@ -18,12 +18,15 @@ def get_price_and_add_to_cart(page: Page) -> str:
 
     # some products show "See all buying options" instead of a direct add-to-cart
     atc = page.locator("#add-to-cart-button")
-    if atc.is_visible():
+    try:
+        atc.wait_for(state="visible", timeout=4000)
         atc.click()
-    else:
+    except Exception:
         buying_options = page.locator('[name="submit.addToCart"]')
         if buying_options.count() > 0:
             buying_options.first.click()
+        else:
+            raise RuntimeError("No add-to-cart button found on product page")
 
     page.wait_for_load_state("domcontentloaded")
     return price
@@ -31,13 +34,13 @@ def get_price_and_add_to_cart(page: Page) -> str:
 
 def _extract_price(page: Page) -> str:
     try:
-        whole = page.locator(".a-price-whole").first.inner_text(timeout=3000).strip()
+        whole = page.locator(".a-price-whole").first.inner_text(timeout=3000).strip().rstrip(".")
         fraction = page.locator(".a-price-fraction").first.inner_text(timeout=3000).strip()
-        return f"${whole}{fraction}"
+        return f"${whole}.{fraction}"
     except Exception:
         pass
 
     try:
-        return page.locator(".a-offscreen").first.inner_text(timeout=3000).strip()
+        return page.locator(".a-price .a-offscreen").first.inner_text(timeout=3000).strip()
     except Exception:
         return "price not found"
